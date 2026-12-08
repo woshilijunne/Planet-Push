@@ -1,0 +1,12 @@
+[
+  {
+    "id": "example-author",
+    "groupId": "123456789012",
+    "authorId": "987654321098",
+    "authorName": "示例星主",
+    "groupName": "示例星球",
+    "source": "public",
+    "enabled": true,
+    "supplementOnUpgrade": false
+  }
+]

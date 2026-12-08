@@ -1,0 +1,9 @@
+# Local development only. scripts/dev.mjs generates its own persistent encryption key.
+ADMIN_TOKEN=replace-with-at-least-32-random-characters
+# Configure pushplus in console settings. This variable is a legacy fallback only.
+PUSHPLUS_TOKEN=
+# Production: Initialize-CloudAccess.ps1 creates a persistent 64-character hex key.
+CREDENTIALS_KEY=
+CALLBACK_SECRET=replace-with-another-32-random-characters
+# Official source only; keep empty before joining and obtaining permission.
+ZSXQ_MCP_URL=

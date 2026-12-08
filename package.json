@@ -1,0 +1,31 @@
+{
+  "name": "zsxq-owner-push",
+  "version": "1.2.0",
+  "private": true,
+  "description": "知识星球星主动态监听与微信推送，支持 Cloudflare 定时检测和 pushplus ClawBot。",
+  "packageManager": "pnpm@11.25.0",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "preview": "node scripts/preview.mjs",
+    "admin": "node scripts/admin.mjs",
+    "test": "node --test test/*.test.js",
+    "test:browser": "playwright test",
+    "verify:cron": "node scripts/verify-cron.mjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "build": "node scripts/build-ui.mjs && wrangler deploy --dry-run --outdir .build",
+    "dev": "node scripts/build-ui.mjs && node scripts/dev.mjs",
+    "deploy": "node scripts/build-ui.mjs && wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "devalue": "6.0.4",
+    "htmlparser2": "12.0.0",
+    "lucide": "1.89.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2",
+    "wrangler": "4.171.1"
+  }
+}

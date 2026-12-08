@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13766b">
+  <meta name="color-scheme" content="light">
+  <title>星球监听</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <div id="startup" class="startup" role="status"><span class="spinner"></span>正在连接</div>
+  <main id="login" class="login-page" hidden>
+    <form id="login-form" class="login-form">
+      <div class="brand-mark large"><i data-icon="Radio"></i></div>
+      <h1>星球监听</h1>
+      <p class="muted">管理控制台</p>
+      <label for="admin-token">管理密钥</label>
+      <input id="admin-token" type="password" name="token" autocomplete="off" maxlength="512" required>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <button class="primary" type="submit"><i data-icon="LogIn"></i>登录</button>
+    </form>
+  </main>
+  <div id="application" class="application" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="星球监听首页"><span class="brand-mark"><i data-icon="Radio"></i></span><span>星球监听</span></a>
+      <nav aria-label="主导航">
+        <button class="nav-item active" data-view="watches" aria-current="page"><i data-icon="ListFilter"></i><span>监听列表</span><span id="watch-count" class="nav-count">0</span></button>
+        <button class="nav-item" data-view="deliveries"><i data-icon="Send"></i><span>投递记录</span></button>
+        <button class="nav-item" data-view="settings"><i data-icon="Settings"></i><span>运行设置</span></button>
+      </nav>
+      <div class="sidebar-bottom"><span class="connection-dot"></span><span>微信 · pushplus</span><small>v1.2</small></div>
+    </aside>
+    <div class="workspace">
+      <header class="page-header">
+        <div class="heading"><h1 id="page-title">监听列表</h1><span id="runtime-badge" class="badge neutral">正在连接</span></div>
+        <div class="header-actions">
+          <span id="last-refresh" class="refresh-time"></span>
+          <button type="button" class="icon-button" data-action="refresh" aria-label="刷新状态" title="刷新状态"><i data-icon="RefreshCw"></i></button>
+          <button type="button" class="icon-button" data-action="logout" aria-label="退出登录" title="退出登录"><i data-icon="LogOut"></i></button>
+          <button type="button" class="primary add-watch" data-action="add" aria-label="新增监听" title="新增监听"><i data-icon="Plus"></i><span>新增监听</span></button>
+        </div>
+      </header>
+      <div id="connection-error" class="notice danger" role="alert" hidden></div>
+      <section class="status-strip" aria-label="服务状态">
+        <div class="status-item"><span class="status-label">检测服务</span><div class="status-value"><label class="switch"><input id="service-toggle" type="checkbox" role="switch" aria-label="启用检测服务"><span class="switch-track"></span></label><span id="service-state">已暂停</span></div></div>
+        <div class="status-item"><span class="status-label">微信推送</span><div class="status-value"><span id="push-state">未配置</span><button type="button" class="icon-button" data-action="configure-pushplus" aria-label="配置微信推送" title="配置微信推送"><i data-icon="Settings"></i></button></div></div>
+        <div class="status-item"><span class="status-label">待发送</span><div class="status-value"><strong id="pending-count">0</strong><span class="muted small">条</span></div></div>
+        <div class="status-item"><span class="status-label">24 小时请求</span><div class="status-value"><strong id="budget-used">0</strong><span class="muted">/ <span id="budget-total">200</span></span></div></div>
+      </section>
+      <div id="setup-notice" class="notice warning" hidden></div>
+      <section id="view-watches" class="view" aria-label="监听列表">
+        <div class="list-toolbar">
+          <label class="search-field"><i data-icon="Search"></i><input id="watch-search" type="search" placeholder="搜索作者或星球" aria-label="搜索作者或星球"></label>
+          <select id="source-filter" aria-label="筛选读取来源"><option value="all">全部来源</option><option value="public">公开预览</option><option value="official">授权读取</option></select>
+          <span id="list-count" class="muted small"></span>
+        </div>
+        <div class="table-container"><table class="watch-table"><thead><tr><th>作者 / 星球</th><th>读取来源</th><th>检测状态</th><th>最近检测</th><th>监听</th><th class="actions-heading">操作</th></tr></thead><tbody id="watch-rows"></tbody></table></div>
+        <div id="empty-watches" class="empty-state" hidden><i data-icon="Radio"></i><h2>没有匹配的监听</h2><p class="muted" id="empty-message"></p><button class="secondary" data-action="add"><i data-icon="Plus"></i>新增监听</button></div>
+        <footer class="list-footer"><span><span class="connection-dot"></span>检测间隔 1 分钟</span><span>公开内容可能截断或遗漏</span></footer>
+      </section>
+      <section id="view-deliveries" class="view" aria-label="投递记录" hidden>
+        <div class="section-heading"><div><h2>最近投递</h2><p class="muted">显示最近 20 条记录</p></div><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div>
+        <div id="delivery-feedback" class="notice" role="status" hidden></div>
+        <div class="table-container"><table class="delivery-table"><thead><tr><th>消息</th><th>投递状态</th><th>请求次数</th><th>时间</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
+        <div id="empty-deliveries" class="empty-state" hidden><i data-icon="Inbox"></i><h2>暂无投递记录</h2><p class="muted">新帖进入推送队列后，投递状态会显示在这里。</p></div>
+      </section>
+      <section id="view-settings" class="view settings-view" aria-label="运行设置" hidden>
+        <section class="settings-section">
+          <h2>推送通道</h2>
+          <dl class="settings-list"><div><dt>接收方式</dt><dd id="current-push-channel">公众号通知</dd></div><div><dt>推送凭据</dt><dd id="credential-pushplus"></dd></div><div><dt>发送结果回调</dt><dd id="credential-callback"></dd></div><div><dt>知识星球授权</dt><dd id="credential-official"></dd></div></dl>
+          <form id="channel-form" class="channel-form"><label for="push-channel">微信接收方式</label><div class="input-with-action"><select id="push-channel"><option value="wechat">公众号通知</option><option value="clawbot">微信聊天 · ClawBot</option></select><button class="secondary" type="submit" id="channel-save"><i data-icon="Save"></i>保存</button></div></form>
+          <p id="channel-notice" class="notice warning" hidden>需先在 pushplus 绑定微信 ClawBot 并主动发一条消息。每收到 10 条或间隔 24 小时需再主动对话；一个微信号只能绑定一个 ClawBot。正文以纯文本和链接发送。</p>
+          <div id="channel-links" class="button-row channel-links" hidden><a href="https://www.pushplus.plus/uc-profile.html" target="_blank" rel="noopener noreferrer">打开 pushplus 个人中心</a><a href="https://www.pushplus.plus/doc/channel/clawbot.html" target="_blank" rel="noopener noreferrer">官方说明</a></div>
+          <div id="push-feedback" class="notice" role="status" hidden></div>
+          <div class="button-row"><button class="primary" data-action="configure-pushplus"><i data-icon="Settings"></i>配置微信推送</button><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div>
+          <p id="credential-scope" class="muted small"></p><a id="cloud-console-link" class="cloud-console-link" target="_blank" rel="noopener noreferrer" hidden>打开云端配置</a>
+        </section>
+        <section class="settings-section"><h2>发送预算</h2><form id="budget-form" class="budget-form"><label for="daily-budget">每 24 小时最多请求</label><div class="input-with-action"><input id="daily-budget" type="number" min="1" max="2000" step="1" required><span>次</span><button class="secondary" type="submit"><i data-icon="Save"></i>保存</button></div></form><p class="muted small">超出预算的消息留在队列，恢复额度后继续发送。</p></section>
+        <section class="settings-section"><h2>配置备份</h2><div class="button-row"><button class="secondary" data-action="export"><i data-icon="Download"></i>导出配置</button><button class="secondary" data-action="import"><i data-icon="Upload"></i>导入配置</button><input id="import-file" type="file" accept=".json,application/json" hidden></div><p class="muted small">备份包含监听规则、发送预算和接收方式，不含密钥、正文及去重记录。</p></section>
+        <section class="settings-section"><h2>运行环境</h2><dl class="settings-list"><div><dt>当前环境</dt><dd id="environment-name"></dd></div><div><dt>配置版本</dt><dd id="config-revision"></dd></div><div><dt>公开来源</dt><dd>页面可见内容，长帖可能截断</dd></div><div><dt>授权来源</dt><dd>需要成员权限及官方接口授权</dd></div></dl></section>
+      </section>
+    </div>
+  </div>
+  <dialog id="watch-dialog" class="edit-dialog" aria-labelledby="watch-dialog-title">
+    <form id="watch-form">
+      <div class="dialog-header"><h2 id="watch-dialog-title">新增监听</h2><button type="button" class="icon-button" data-close="watch-dialog" aria-label="关闭编辑" title="关闭"><i data-icon="X"></i></button></div>
+      <div class="dialog-body">
+        <div class="field"><label for="watch-group">星球链接或 ID</label><div class="input-with-action"><input id="watch-group" name="groupId" placeholder="https://www.zsxq.com/group/…" required maxlength="300"><button class="secondary discover-button" type="button" data-action="discover"><i data-icon="Search"></i><span>读取星主</span></button></div></div>
+        <div class="field"><label for="watch-group-name">星球名称</label><input id="watch-group-name" name="groupName" maxlength="150" placeholder="星球名称"></div>
+        <div class="field-grid"><div class="field"><label for="watch-author-name">作者名称</label><input id="watch-author-name" name="authorName" maxlength="100" required></div><div class="field"><label for="watch-author-id">作者 ID</label><input id="watch-author-id" name="authorId" inputmode="numeric" pattern="[0-9]{1,30}" maxlength="30" required></div></div>
+        <div class="field"><label for="watch-source">读取来源</label><select id="watch-source" name="source"><option value="public">公开预览</option><option value="official">授权读取</option></select></div>
+        <div id="source-notice" class="notice neutral"></div>
+        <label class="checkbox-row"><input type="checkbox" id="watch-enabled" name="enabled" checked><span>启用这条监听</span></label>
+        <label class="checkbox-row" id="supplement-row" hidden><input type="checkbox" id="watch-supplement" name="supplement"><span>补发最近 24 小时内已推送预览的授权正文</span></label>
+        <p id="watch-form-error" class="form-error" role="alert"></p>
+      </div>
+      <div class="dialog-footer"><button class="secondary" type="button" data-close="watch-dialog">取消</button><button class="primary" type="submit"><i data-icon="Save"></i>保存监听</button></div>
+    </form>
+  </dialog>
+  <dialog id="pushplus-dialog" class="edit-dialog" aria-labelledby="pushplus-dialog-title">
+    <form id="pushplus-form" autocomplete="off">
+      <div class="dialog-header"><h2 id="pushplus-dialog-title">配置微信推送</h2><button type="button" class="icon-button" data-close="pushplus-dialog" aria-label="关闭推送配置" title="关闭"><i data-icon="X"></i></button></div>
+      <div class="dialog-body">
+        <p id="pushplus-environment" class="notice neutral"></p>
+        <p id="pushplus-current" class="muted small credential-current"></p>
+        <div class="field"><label for="pushplus-token">pushplus token</label><input id="pushplus-token" name="pushplus-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="16" maxlength="256" required placeholder="粘贴你的 pushplus token"></div>
+        <p id="pushplus-form-error" class="form-error" role="alert"></p>
+      </div>
+      <div class="dialog-footer credential-footer"><button type="button" id="pushplus-remove" class="secondary danger" data-action="remove-pushplus"><i data-icon="Trash2"></i>移除凭证</button><button type="button" class="secondary" data-close="pushplus-dialog">取消</button><button type="submit" id="pushplus-save" class="primary"><i data-icon="Save"></i>保存凭证</button></div>
+    </form>
+  </dialog>
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title"><div class="dialog-header"><div><h2 id="preview-title">内容预览</h2><p id="preview-group" class="muted small"></p></div><div class="button-row"><button class="icon-button" data-action="refresh-preview" aria-label="刷新预览" title="刷新预览"><i data-icon="RefreshCw"></i></button><button class="icon-button" data-close="preview-dialog" aria-label="关闭预览" title="关闭"><i data-icon="X"></i></button></div></div><div id="preview-content" class="preview-content"></div></dialog>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title"><form id="confirm-form"><div class="dialog-header"><h2 id="confirm-title">确认操作</h2></div><div class="dialog-body"><p id="confirm-message"></p><p id="confirm-error" class="form-error" role="alert"></p></div><div class="dialog-footer"><button type="button" class="secondary" data-close="confirm-dialog">取消</button><button type="submit" id="confirm-submit" class="primary">确认</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

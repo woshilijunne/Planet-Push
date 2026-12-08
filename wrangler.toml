@@ -1,0 +1,40 @@
+name = "zsxq-owner-push"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+ENABLED = "false"
+PUSH_DAILY_BUDGET = "200"
+
+[[durable_objects.bindings]]
+name = "MONITOR"
+class_name = "PlanetMonitor"
+
+[[durable_objects.bindings]]
+name = "PUSH_QUEUE"
+class_name = "PushQueue"
+
+[[durable_objects.bindings]]
+name = "CONFIG"
+class_name = "ConfigStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlanetMonitor", "PushQueue"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ConfigStore"]
+
+[observability]
+enabled = false
