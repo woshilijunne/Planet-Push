@@ -2,7 +2,7 @@
 
 知识星球星主动态监听与微信推送。使用 Cloudflare Workers 每分钟检查更新，经 pushplus 将可读取的帖子内容发送到微信公众号或 ClawBot 会话，无需自购远端服务器或让手机常驻采集。
 
-当前版本：**v1.2.0**。管理界面适配电脑和手机；当前交付为 Web 管理端与 Worker 服务，**不包含 APK**。
+当前版本：**v1.3.0**。提供 Android 签名 APK、手机/电脑管理页和 Worker 服务。APK 连接同一云端，手机增删监听后电脑可刷新查看；每分钟检测继续由云端执行，关闭 App 不影响已启用的监听。
 
 ## 功能
 
@@ -12,6 +12,16 @@
 - 微信公众号通知与 ClawBot 聊天正文两种接收方式，保留图片、附件和原帖链接。
 - 共享推送队列、发送预算、有限重试、回执与错误状态。
 - 带版本冲突检查的在线配置，HttpOnly 会话登录，pushplus 凭证使用 AES-GCM 加密保存。
+- Android 管理客户端支持切换云端地址、配置文件导入导出、重新连接和清除本机登录。
+
+## Android 安装
+
+1. 在 [v1.3.0 Releases](https://github.com/woshilijunne/Planet-Push/releases/tag/v1.3.0) 下载 `Planet-Push-v1.3.0-release.apk` 并在 Android 7.0+ 安装；保持 Android System WebView / Chrome 更新。
+2. 打开 App，确认顶部的云端域名是自己的服务；通过工具栏“云端地址”可修改 HTTPS 根网址。
+3. 输入现有云端管理密钥登录，使用“新增监听”或编辑、暂停、删除已有规则。已在云端保存的 pushplus 凭证直接沿用。
+4. 保存成功即写入云端；电脑打开同一服务后刷新可看到变更。断网时不能保存，没有离线待同步队列。
+
+现有 v1.2 云端接口可直接配合 APK，无需为安装 App 重建云端或重置凭证。安装包不包含账号权限、管理密钥或 pushplus token。签名包已构建并校验，原生真机安装与文件选择器验收仍待完成。安装、密钥获取和构建步骤见 [Android 使用说明](docs/ANDROID.md)。
 
 ## 使用边界
 
@@ -106,12 +116,13 @@ pnpm build
 
 浏览器测试默认使用 Microsoft Edge。其他环境可先安装 Chromium，再通过 `PW_CHANNEL=chromium` 运行。测试使用独立数据库并禁用真实推送。
 
-当前已验证：53 项 Node 测试、34 项桌面/手机浏览器测试、Worker 构建，以及实际云端 Cron 和 ClawBot 测试收件。会员授权全文、真实新帖延迟和长期漏帖率仍需现场验证。详细范围见 [TESTING.md](TESTING.md)。
+当前已验证：53 项 Node 测试、36 项桌面/手机浏览器用例（含两个独立会话的同步与冲突测试）、6 项 Android 单元测试、Release Lint、APK 签名和 Worker 构建。v1.2 曾验证真实云端 Cron 和 ClawBot 测试收件；本次没有改变生产配置或再次发送消息。原生真机、会员授权全文、真实新帖延迟和长期漏帖率仍需现场验证。详细范围见 [TESTING.md](TESTING.md)。
 
 ## 目录
 
 ```text
 config/        首次初始化的示例监听
+android/       原生 Android 管理客户端与 Gradle Wrapper
 src/           Worker、来源适配、鉴权、去重与推送队列
 ui/            管理界面源码
 public/        静态页面、样式与构建资源
@@ -122,18 +133,20 @@ docs/          运行手册与版本发布说明
 
 ## 版本与交付
 
-从 [GitHub Releases](https://github.com/woshilijunne/Planet-Push/releases) 下载版本包。`Planet-Push-v1.2.0.zip` 包含源码、锁定依赖清单、构建后的管理页和操作文档；另附 `SHA256SUMS`。需要安装依赖和部署，压缩包不是独立可执行程序。
+从 [GitHub Releases](https://github.com/woshilijunne/Planet-Push/releases) 下载 `Planet-Push-v1.3.0-release.apk`，可直接安装 Android 客户端。`Planet-Push-v1.3.0.zip` 包含 Worker、管理页和 Android 源码、Gradle Wrapper、锁定依赖清单、构建后的管理页与操作文档；`SHA256SUMS` 同时校验 ZIP 和 APK。源码 ZIP 需要相应构建环境。
 
 ```powershell
-# 构建后生成交付包，输出到 dist/releases；已有同名包时停止
+# Windows PowerShell 7；APK 需要 JDK 21 和 Android SDK，详见 docs/ANDROID.md
 pnpm build
-.\Package-Source.ps1
+.\scripts\build-apk.ps1 -Variant Release
+.\Package-Source.ps1 -OutputDirectory dist/releases/v1.3.0 -ApkPath dist/apk/Planet-Push-v1.3.0-release.apk
 ```
 
-交付包与 Git 不包含真实凭证、DPAPI 文件、数据库、运行日志、`node_modules` 或浏览器测试产物。安装包不会携带当前账号的访问权限或在线去重状态。
+已有同名交付物时打包脚本停止，保留旧版本。交付包与 Git 不包含真实凭证、签名私钥、DPAPI 文件、数据库、运行日志、`node_modules` 或浏览器测试产物。安装包不会携带当前账号的访问权限或在线去重状态。
 
 - [变更记录](CHANGELOG.md)
 - [运行手册](docs/OPERATIONS.md)
+- [Android 安装、同步与构建](docs/ANDROID.md)
 - [实施计划与 APK 路线](PLAN.md)
 - [部署与运行验收记录](DEPLOYMENT.md)
 - [问题反馈](https://github.com/woshilijunne/Planet-Push/issues)

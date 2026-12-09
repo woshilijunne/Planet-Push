@@ -1,5 +1,12 @@
 node_modules/
 dist/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/**/release-signing.properties
+android/**/*.jks
+android/**/*.keystore
+*.p12
 .build/
 .wrangler/
 .dev.vars

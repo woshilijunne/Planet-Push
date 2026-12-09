@@ -10,7 +10,7 @@
 - 已实现公开页读取、多监听配置、持久化去重、来源切换、共享推送队列、管理 API，以及手机/电脑管理网页。
 - 已实现官方 MCP 适配器；只有模拟数据测试，未进行真实会员授权联调。不能据此保证目标星球一定开放全文接口。
 - 已部署到用户自己的 Cloudflare 账号并开启每分钟监听。微信 ClawBot 已绑定、激活，本地与云端测试正文均由用户确认收到；云端凭证已加密保存，首次扫描为 4 条可见帖子建立静默基线。真实新帖与最终投递回调仍待观察，当前状态见 [DEPLOYMENT.md](../DEPLOYMENT.md)。
-- 管理页支持在线增删改、启停、公开星主识别、内容预览、投递状态、预算、pushplus 凭证保存/更新/移除和配置导入导出。尚无 APK 安装包。
+- 管理页支持在线增删改、启停、公开星主识别、内容预览、投递状态、预算、pushplus 凭证保存/更新/移除和配置导入导出。v1.3 提供签名 Android APK，连接同一服务并复用这些能力，见 [Android 使用说明](ANDROID.md)。
 
 ## 直接使用管理界面
 
@@ -233,10 +233,10 @@ GET /auth/session 查询登录状态；POST /auth/session 以 JSON {token} 登�
 
 去重状态与发送结果存放在 Durable Objects，使用 groupId + authorId 稳定隔离。队列仅暂存待推送正文，进入 accepted/uncertain/failed 等终态后删除队列正文；帖子 ID 和发送元数据长期保留用于去重及排查。没有全文档案库与导出功能，删除云端存储会导致去重记录丢失。
 
-当前仅提供配置备份，去重状态备份、历史补抓、外部故障告警和 APK 尚未实现。建议上线后先观察至少一个完整交易日或星主活跃时段，验证真实新帖是否到达，再逐步增加监听。
+当前仅提供配置备份，去重状态备份、历史补抓和外部故障告警尚未实现。Android APK 已实现管理功能，云端继续采集，关闭 App 不影响检测。建议上线后先观察至少一个完整交易日或星主活跃时段，验证真实新帖是否到达，再逐步增加监听。
 
 管理页构建使用 esbuild 和 Lucide；`.\pnpm.ps1 build` 会先生成静态资源再执行 Worker dry-run。`.\pnpm.ps1 test:browser` 通过已安装的 Microsoft Edge 运行桌面及手机视口测试，独立测试数据库与真实配置分开，强制清空环境推送/官方凭据，并通过 PUSH_TRANSPORT_DISABLED=true 禁止测试模式向 pushplus 发送，即使测试保存了虚构 token。没有 Edge 时可先用 Playwright 安装 Chromium，再设置 PW_CHANNEL=chromium。
 
 依赖版本和 pnpm-lock.yaml 已固定。公开页面结构改变时会显示 PUBLIC_PAGE_FORMAT_CHANGED，需要更新解析器。官方授权异常不会影响其他规则的运行；服务级托管故障仍可能影响全部规则。更多路线、官方资料和后续验收见 PLAN.md。
 
-维护者在仓库根目录构建后运行 `.\Package-Source.ps1`，生成 `dist/releases/Planet-Push-v<version>.zip` 和 `SHA256SUMS`。发布文件使用明确清单，不包含 node_modules、本地数据库、真实凭据、测试截图或日志；已存在同名包时停止，保留旧版本。
+维护者在仓库根目录构建后运行 `.\Package-Source.ps1`，生成 `dist/releases/Planet-Push-v<version>.zip` 和 `SHA256SUMS`。可用 `-OutputDirectory dist/releases/v1.3.0 -ApkPath dist/apk/Planet-Push-v1.3.0-release.apk` 输出完整版本目录并校验 APK。Android 使用显式源码和 Wrapper 清单，不打包 build、local.properties 或签名文件；全部发布文件不包含 node_modules、本地数据库、真实凭据、测试截图或日志。已存在同名包时停止，保留旧版本。

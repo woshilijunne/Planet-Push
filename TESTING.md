@@ -1,6 +1,24 @@
 # 验证记录
 
-日期：2026-12-08，时区 Asia/Shanghai。
+更新：2026-12-09，时区 Asia/Shanghai。云端实测记录来自 v1.2；v1.3 新增 Android 与跨会话验证，未修改生产配置。
+
+## v1.3 Android 交付
+
+| 验证 | 结果 | 范围 |
+| --- | --- | --- |
+| Android Release 构建 | 通过 | JDK 21、Gradle 9.5.0、AGP 9.3.1、compileSdk 36；独立 ASCII 暂存目录构建 |
+| Android 单元测试 | 6/6 通过 | HTTPS 根地址与同源导航、Blob 来源限制、导出字段白名单、不含凭证或会话数据 |
+| lintRelease | 0 错误、2 警告 | 新版 Gradle 提示，以及 API 33 返回手势属性在旧版被忽略；保留已验证工具链和旧版 onBackPressed 处理 |
+| APK 签名检查 | 通过 | apksigner 验证 v2 签名；RSA 3072；证书 SHA-256 为 `6f71745d4bf0edf8f22c68e4e87c37c7cc7d4f4482f6b32cf4545012f5a14028` |
+| APK 元数据 | 通过 | `com.planetpush.mobile`、versionCode 10300、versionName 1.3.0、minSdk 24、targetSdk 35；Release 非调试包，仅联网权限 |
+| 手机/电脑独立会话 | 新增 2/2 通过 | 两个浏览器 Context 共享云端配置 API，覆盖新增、暂停、删除、另一端刷新和过期编辑拒绝；全局开关及预算保留 |
+| 原有自动回归 | 通过 | 53 项 Node 测试、原有 34 项桌面/手机用例；共 36 项浏览器用例已执行通过 |
+
+原生设备：`adb devices -l` 未检测到设备；未安装模拟器。没有声称完成 Android 真机安装、WebView 加载、键盘遮挡、返回手势、系统文件选择器或厂商系统适配测试。源码已实现相关行为，待按 [Android 验收清单](docs/ANDROID.md#真机验收) 完成。
+
+签名 APK 的 SHA-256：`f2be88de1624eac72336151fd398887c1b44d454b5dc4ebaa37ce0f4a21ed632`，大小 660794 字节。签名私钥与 DPAPI 密码只在当前 Windows 用户的本机目录，未进入 Git、源码 ZIP 或 APK。
+
+Gradle Wrapper JAR 与官方发行文件校验一致（SHA-256 `497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7`）；Wrapper 配置固定发行 ZIP 校验值，见 `android/gradle/wrapper/gradle-wrapper.properties`。
 
 ## 环境与结果
 
@@ -12,7 +30,7 @@ Windows，Node.js 24.22.3，pnpm 11.25.0，Wrangler 4.171.1。
 | pnpm test | 53/53 通过 | 新增 ClawBot 纯文本、正文/链接保留、旧配置兼容、通道切换去重和真实 Worker 模拟发送；保留凭据、有效期和回调验证 |
 | pnpm test:browser | 34/34 通过 | 真实 Worker、规则与凭据管理、6 种宽度；新增桌面/手机通道选择、保存、刷新、导入兼容和零真实发送验证 |
 | pnpm preview | 通过 | 真实公开 HTML 返回 2 条旧精华、3 条近期动态，全部标记 preview |
-| pnpm build | 通过 | v1.2.0 UI 静态资源 + Worker dry-run，保持 3 个 SQLite Durable Object 类及原迁移 |
+| pnpm build | 通过 | v1.3.0 UI 静态资源 + Worker dry-run，保持 3 个 SQLite Durable Object 类及原迁移 |
 | Wrangler 本地 Worker | 通过 | 健康检查、管理鉴权、真实公开预览、跨 DO 调用、静默基线与状态读取 |
 | 本地运行时重启 | 通过 | 重启后 activeSource=public、lastSeenCount=5，去重状态保留 |
 | 后台启动/停止脚本 | 通过 | 兼容旧进程记录、UTC ticks 新标识、重复启动拦截及重启后配置保留 |
@@ -83,7 +101,7 @@ v1.1.3 排查用户已执行的两次本地测试：均返回 PUSHPLUS_999，att
 
 在独立 Git 工作区重新安装锁定依赖，53 项 Node 测试、34 项桌面/手机浏览器测试及 Worker dry-run 构建均通过。业务源码与当前运行目录一致，未更改现有云端部署或运行状态。
 
-仓库提供 README、CHANGELOG、运行手册及 v1.2.0 发布说明；本次检查了 11 个文档内部链接，均指向存在的文件。发布脚本使用明确文件清单，输出独立 ZIP 和 SHA256SUMS，不覆盖已有同名交付物。
+仓库提供 README、CHANGELOG、运行手册、Android 说明及 v1.3.0 发布说明；本次检查了文档内部链接，均指向存在的文件。发布脚本使用明确文件清单，输出源码 ZIP、可选 APK 和 SHA256SUMS，不覆盖已有同名交付物。
 
 ## 尚未验证
 
@@ -92,6 +110,6 @@ v1.1.3 排查用户已执行的两次本地测试：均返回 PUSHPLUS_999，att
 - 实际新帖从公开页出现到微信收到的端到端延迟、连续运行稳定性与漏帖率。
 - 自动测试没有真实发微信。本地公众号、本地 ClawBot 和云端 ClawBot 测试分别由用户确认收到；云端 API 状态仍是 accepted，最终成功回调待验证，不能据用户收件手动伪造 delivered 状态。
 - 示例星主星球的官方 Skill 成员授权、MCP 实际数据字段、长文展开与实际速率配额。
-- 网页已适配手机，但未在 Android/iOS 真机长时间验证；没有原生移动端工程或 APK 安装包。
+- 网页已适配手机，Android 工程与签名 APK 已交付；未在 Android/iOS 真机长时间验证，Android 原生安装与系统交互待验收。
 
 自动测试与本地预览无法消除公开来源的窗口和缓存限制。上线验收应至少包含一条真实新帖与一次真实发送回调，并在增加监听后观察源站及推送限流。

@@ -89,6 +89,43 @@ test('adds, pauses, edits and deletes a second watch without external collection
   expect((await config(page)).watches).toHaveLength(1);
 });
 
+test('independent phone and desktop sessions share watch changes and reject stale edits', async ({ page, browser }, info) => {
+  const otherContext = await browser.newContext({ viewport: info.project.name === 'desktop'
+    ? { width: 390, height: 844 } : { width: 1440, height: 960 } });
+  try {
+    const other = await otherContext.newPage();
+    await other.goto('/');
+    await expect(other.getByRole('heading', { name: '监听列表', exact: true })).toBeVisible();
+    const before = await config(page);
+    await other.getByRole('button', { name: '新增监听', exact: true }).click();
+    await other.getByLabel('星球链接或 ID', { exact: true }).fill('123123123');
+    await other.getByLabel('星球名称', { exact: true }).fill('同步测试星球');
+    await other.getByLabel('作者名称', { exact: true }).fill('同步测试作者');
+    await other.getByLabel('作者 ID', { exact: true }).fill('456456456');
+    await other.getByRole('button', { name: '保存监听', exact: true }).click();
+    await expect(other.locator('#watch-dialog')).not.toBeVisible();
+    await page.getByRole('button', { name: '刷新状态', exact: true }).click();
+    await expect(page.getByRole('button', { name: '编辑 同步测试作者', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: '编辑 同步测试作者', exact: true }).click();
+    await page.getByLabel('星球名称', { exact: true }).fill('过期编辑');
+    await other.getByRole('switch', { name: '监听 同步测试作者', exact: true }).uncheck();
+    await expect.poll(async () => (await config(other)).watches.find((watch) => watch.authorId === '456456456')?.enabled).toBe(false);
+    await page.getByRole('button', { name: '保存监听', exact: true }).click();
+    await expect(page.locator('#watch-form-error')).toContainText('其他窗口更新');
+    const saved = await config(page);
+    const shared = saved.watches.find((watch) => watch.authorId === '456456456');
+    expect(shared.groupName).toBe('同步测试星球'); expect(shared.enabled).toBe(false);
+    expect(saved.enabled).toBe(before.enabled); expect(saved.dailyBudget).toBe(before.dailyBudget);
+    await page.getByRole('button', { name: '关闭编辑', exact: true }).click();
+    await other.getByRole('button', { name: '删除 同步测试作者', exact: true }).click();
+    await other.locator('#confirm-submit').click();
+    await expect(other.locator('#confirm-dialog')).not.toBeVisible();
+    await page.getByRole('button', { name: '刷新状态', exact: true }).click();
+    await expect(page.getByRole('button', { name: '编辑 同步测试作者', exact: true })).toHaveCount(0);
+    expect((await config(page)).watches).toHaveLength(1);
+  } finally { await otherContext.close(); }
+});
+
 test('source changes preserve identity and explain access requirements', async ({ page }) => {
   const before = (await config(page)).watches[0];
   await page.getByRole('button', { name: '编辑 示例星主', exact: true }).click();

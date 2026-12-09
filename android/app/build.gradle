@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+def consoleUrl = providers.gradleProperty('consoleUrl')
+        .getOrElse('https://zsxq-owner-push.zsxq-owner-push.workers.dev')
+def consoleUri = new URI(consoleUrl)
+if (consoleUri.scheme != 'https' || consoleUri.host == null || consoleUri.host.isEmpty()
+        || consoleUri.rawUserInfo != null || consoleUri.rawQuery != null || consoleUri.rawFragment != null
+        || !(consoleUri.rawPath in ['', '/']) || consoleUri.port == 0 || consoleUri.port > 65535) {
+    throw new GradleException('consoleUrl must be an HTTPS service root without credentials, query or fragment.')
+}
+def canonicalConsoleUrl = ('https://' + consoleUri.host.toLowerCase(Locale.ROOT)
+        + (consoleUri.port in [-1, 443] ? '' : ':' + consoleUri.port))
+def releaseStoreFile = providers.gradleProperty('releaseStoreFile').orNull
+def releaseStorePassword = providers.gradleProperty('releaseStorePassword').orNull
+def releaseKeyAlias = providers.gradleProperty('releaseKeyAlias').orNull
+def releaseKeyPassword = providers.gradleProperty('releaseKeyPassword').orNull
+
+android {
+    namespace 'com.planetpush.mobile'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.planetpush.mobile'
+        minSdk 24
+        targetSdk 35
+        versionCode 10300
+        versionName '1.3.0'
+        buildConfigField 'String', 'DEFAULT_CONSOLE_URL', '"' + canonicalConsoleUrl + '"'
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            minifyEnabled false
+            if (releaseStoreFile) signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
