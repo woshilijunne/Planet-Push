@@ -463,6 +463,10 @@ const actions = {
       await refresh(true); toast('当前环境的推送凭证已移除');
     }, '移除凭证', true);
   },
+  'purge-tests': () => confirmAction('清理测试记录', '将删除全部测试推送的投递记录，真实监听记录保留。', async () => {
+    const result = await api('/admin/purge-tests', { method: 'POST' });
+    await refresh(true); toast(`已清理 ${result.removed} 条测试记录`);
+  }, '清理'),
   'test-push': () => confirmAction('发送测试消息', state.config.pushChannel === 'clawbot' ?
     '将发送一条纯文本测试消息到已绑定的微信 ClawBot 对话。请先扫码绑定并主动发一条消息。' :
     state.config.pushChannel === 'qq' ?

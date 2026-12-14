@@ -63,7 +63,7 @@
         <footer class="list-footer"><span><span class="connection-dot"></span>检测间隔 1 分钟</span><span>公开内容可能截断或遗漏</span></footer>
       </section>
       <section id="view-deliveries" class="view" aria-label="投递记录" hidden>
-        <div class="section-heading"><div><h2>最近投递</h2><p class="muted">显示最近 20 条记录</p></div><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div>
+        <div class="section-heading"><div><h2>最近投递</h2><p class="muted">显示最近 20 条记录</p></div><div class="button-row"><button class="secondary" data-action="purge-tests"><i data-icon="Trash2"></i>清理测试记录</button><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div></div>
         <div id="delivery-feedback" class="notice" role="status" hidden></div>
         <div class="table-container"><table class="delivery-table"><thead><tr><th>消息</th><th>投递状态</th><th>请求次数</th><th>时间</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
         <div id="empty-deliveries" class="empty-state" hidden><i data-icon="Inbox"></i><h2>暂无投递记录</h2><p class="muted">新帖进入推送队列后，投递状态会显示在这里。</p></div>
