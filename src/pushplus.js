@@ -11,10 +11,6 @@ export function pushplusMessage(value, secrets = []) {
 }
 
 
-function qqTitle(job) {
-  const excerpt = notificationText(job.content).replace(/\s+/g, ' ').trim().slice(0, 120);
-  return excerpt ? `${job.title}｜${excerpt}` : job.title;
-}
 
 export function pushplusSender(config, fetcher = fetch) {
   const channel = readPushChannel(config.pushChannel);
@@ -27,7 +23,7 @@ export function pushplusSender(config, fetcher = fetch) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token: config.pushToken, title: channel === 'qq' ? qqTitle(job) : job.title,
+          token: config.pushToken, title: job.title,
           content: channel !== 'wechat' ? [job.title, notificationText(job.content)].filter(Boolean).join('\n\n') : job.content,
           template: channel !== 'wechat' ? 'txt' : 'html', channel, callbackUrl,
           timestamp: Date.now() + 600000,
