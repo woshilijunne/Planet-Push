@@ -226,7 +226,7 @@ async function handle(request, env) {
     if (env.PUSH_TRANSPORT_DISABLED === 'true') return json({ code: 'TEST_PUSH_DISABLED' }, 409);
     const id = `test:${crypto.randomUUID()}`;
     await gateway(env).enqueue({ id, watchId: 'test', topicId: '', kind: 'test', createdAt: Date.now(),
-      title: '知识星球监听：推送测试', content: '<p>pushplus 通道测试。这不是星主的新帖子。</p>' });
+      title: '知识星球监听：推送测试', content: `<p>pushplus 通道测试（${new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}）。这不是星主的新帖子。</p>` });
     await rpc(queueStub(env), '/drain', { onlyId: id });
     return json(await gateway(env).get(id));
   }

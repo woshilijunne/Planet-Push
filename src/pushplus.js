@@ -34,7 +34,7 @@ export function pushplusSender(config, fetcher = fetch) {
       }
       if (response.ok && Number.isInteger(data.code) && data.code !== 200) {
         return { state: 'rejected', code: `PUSHPLUS_${data.code}`,
-          providerMessage: pushplusMessage(data.msg, [config.pushToken, config.callbackSecret]) };
+          providerMessage: pushplusMessage([data.msg, typeof data.data === 'string' ? data.data : ''].filter(Boolean).join('：'), [config.pushToken, config.callbackSecret]) };
       }
       return { state: 'uncertain', code: 'PUSHPLUS_RESPONSE_UNCERTAIN' };
     } catch {
