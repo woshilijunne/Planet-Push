@@ -106,6 +106,20 @@ export class Queue {
     return { state: status };
   }
 
+
+  async purgeTests() {
+    const history = await this.storage.list({ prefix: 'history:', limit: 1000 });
+    let removed = 0;
+    for (const [key, id] of history) {
+      const job = await this.get(id);
+      if (!job || job.kind !== 'test') continue;
+      await this.storage.delete([key, `job:${id}`, `pending:${id}`, `payload:${id}`,
+        ...(job.callbackId ? [`callback:${job.callbackId}`] : [])]);
+      removed++;
+    }
+    return { removed };
+  }
+
   async status(now = Date.now()) {
     const events = await this.storage.list({ prefix: 'history:', limit: 20 });
     const recent = [];

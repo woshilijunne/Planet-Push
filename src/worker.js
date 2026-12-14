@@ -137,6 +137,7 @@ export class PushQueue extends Serialized {
       return json(await queue.drain(input.onlyId ? { ...config, enabled: true } : config, Date.now(), input.onlyId));
     }
     if (url.pathname === '/status') return json(await queue.status());
+    if (url.pathname === '/purge-tests') return json(await queue.purgeTests());
     if (url.pathname === '/callback') {
       const input = await body(request);
       return json(await queue.callback(input.id, input.payload));
@@ -219,6 +220,7 @@ async function handle(request, env) {
     try { return json(await source.scan()); } finally { await source.close(); }
   }
   if (url.pathname === '/admin/run' && request.method === 'POST') return json(await runAll(env, selected));
+  if (url.pathname === '/admin/purge-tests' && request.method === 'POST') return json(await rpc(queueStub(env), '/purge-tests'));
   if (url.pathname === '/admin/test-push' && request.method === 'POST') {
     const credentials = await pushCredentials(env);
     if (credentials.error) return json({ code: credentials.error }, 503);
