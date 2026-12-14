@@ -32,7 +32,7 @@
         <button class="nav-item" data-view="deliveries"><i data-icon="Send"></i><span>投递记录</span></button>
         <button class="nav-item" data-view="settings"><i data-icon="Settings"></i><span>运行设置</span></button>
       </nav>
-      <div class="sidebar-bottom"><span class="connection-dot"></span><span>微信 · pushplus</span><small>v1.2</small></div>
+      <div class="sidebar-bottom"><span class="connection-dot"></span><span id="sidebar-channel">pushplus</span><small>v1.3</small></div>
     </aside>
     <div class="workspace">
       <header class="page-header">
@@ -47,7 +47,7 @@
       <div id="connection-error" class="notice danger" role="alert" hidden></div>
       <section class="status-strip" aria-label="服务状态">
         <div class="status-item"><span class="status-label">检测服务</span><div class="status-value"><label class="switch"><input id="service-toggle" type="checkbox" role="switch" aria-label="启用检测服务"><span class="switch-track"></span></label><span id="service-state">已暂停</span></div></div>
-        <div class="status-item"><span class="status-label">微信推送</span><div class="status-value"><span id="push-state">未配置</span><button type="button" class="icon-button" data-action="configure-pushplus" aria-label="配置微信推送" title="配置微信推送"><i data-icon="Settings"></i></button></div></div>
+        <div class="status-item"><span class="status-label" id="push-state-label">推送</span><div class="status-value"><span id="push-state">未配置</span><button type="button" class="icon-button" data-action="configure-pushplus" aria-label="配置推送" title="配置推送"><i data-icon="Settings"></i></button></div></div>
         <div class="status-item"><span class="status-label">待发送</span><div class="status-value"><strong id="pending-count">0</strong><span class="muted small">条</span></div></div>
         <div class="status-item"><span class="status-label">24 小时请求</span><div class="status-value"><strong id="budget-used">0</strong><span class="muted">/ <span id="budget-total">200</span></span></div></div>
       </section>
@@ -76,7 +76,7 @@
           <p id="channel-notice" class="notice warning" hidden></p>
           <div id="channel-links" class="button-row channel-links" hidden><a href="https://www.pushplus.plus/uc-profile.html" target="_blank" rel="noopener noreferrer">打开 pushplus 个人中心</a><a id="channel-doc-link" href="https://www.pushplus.plus/doc/channel/clawbot.html" target="_blank" rel="noopener noreferrer">官方说明</a></div>
           <div id="push-feedback" class="notice" role="status" hidden></div>
-          <div class="button-row"><button class="primary" data-action="configure-pushplus"><i data-icon="Settings"></i>配置微信推送</button><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div>
+          <div class="button-row"><button class="primary" data-action="configure-pushplus"><i data-icon="Settings"></i>配置推送</button><button class="secondary" data-action="test-push"><i data-icon="Send"></i>测试推送</button></div>
           <p id="credential-scope" class="muted small"></p><a id="cloud-console-link" class="cloud-console-link" target="_blank" rel="noopener noreferrer" hidden>打开云端配置</a>
         </section>
         <section class="settings-section"><h2>发送预算</h2><form id="budget-form" class="budget-form"><label for="daily-budget">每 24 小时最多请求</label><div class="input-with-action"><input id="daily-budget" type="number" min="1" max="2000" step="1" required><span>次</span><button class="secondary" type="submit"><i data-icon="Save"></i>保存</button></div></form><p class="muted small">超出预算的消息留在队列，恢复额度后继续发送。</p></section>
@@ -103,7 +103,7 @@
   </dialog>
   <dialog id="pushplus-dialog" class="edit-dialog" aria-labelledby="pushplus-dialog-title">
     <form id="pushplus-form" autocomplete="off">
-      <div class="dialog-header"><h2 id="pushplus-dialog-title">配置微信推送</h2><button type="button" class="icon-button" data-close="pushplus-dialog" aria-label="关闭推送配置" title="关闭"><i data-icon="X"></i></button></div>
+      <div class="dialog-header"><h2 id="pushplus-dialog-title">配置推送</h2><button type="button" class="icon-button" data-close="pushplus-dialog" aria-label="关闭推送配置" title="关闭"><i data-icon="X"></i></button></div>
       <div class="dialog-body">
         <p id="pushplus-environment" class="notice neutral"></p>
         <p id="pushplus-current" class="muted small credential-current"></p>

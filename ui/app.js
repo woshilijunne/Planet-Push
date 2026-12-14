@@ -32,7 +32,7 @@ const errors = {
   OFFICIAL_REQUEST_FAILED: '官方接口暂时连接失败，请检查授权配置与网络。',
   OFFICIAL_RESPONSE_FORMAT_CHANGED: '官方接口返回格式与适配器不一致，需要检查。',
   OFFICIAL_HTTP_429: '官方接口请求受限，稍后会按退避时间重试。',
-  PUSHPLUS_TOKEN_REQUIRED: '尚未配置 pushplus 推送凭据，当前无法发送微信消息。',
+  PUSHPLUS_TOKEN_REQUIRED: '尚未配置 pushplus 推送凭据，当前无法发送消息。',
   INVALID_PUSHPLUS_TOKEN: 'token 需为 16 至 256 个可见英文字符，不能包含空格或换行。',
   CREDENTIALS_KEY_REQUIRED: '服务端尚未配置凭证加密密钥，请先完成部署配置。',
   CREDENTIALS_DECRYPT_FAILED: '已保存的凭证暂时无法解密，请检查服务端加密密钥或重新保存 token。',
@@ -201,7 +201,7 @@ function render() {
   $('#budget-total').textContent = state.config.dailyBudget;
   const notices = [];
   if (status.runtime === 'local') notices.push('当前为本地预览，自动定时检测需部署到云端。');
-  if (!status.credentials.pushplus) notices.push('微信推送凭据尚未配置，消息暂不能发送。');
+  if (!status.credentials.pushplus) notices.push('推送凭据尚未配置，消息暂不能发送。');
   $('#setup-notice').hidden = notices.length === 0; $('#setup-notice').textContent = notices.join(' ');
   const credential = status.credentials.pushplusInfo;
   $('#credential-pushplus').textContent = credential.error ? errorText({ code: credential.error }) : status.credentials.pushplus ?
@@ -215,6 +215,8 @@ function render() {
   $('#environment-name').textContent = status.runtime === 'local' ? '本地预览' : 'Cloudflare 托管服务';
   $('#config-revision').textContent = `v${state.config.revision}`;
   $('#current-push-channel').textContent = channelLabel(state.config.pushChannel);
+  $('#sidebar-channel').textContent = channelLabel(state.config.pushChannel) + ' · pushplus';
+  $('#push-state-label').textContent = state.config.pushChannel === 'qq' ? 'QQ 推送' : '微信推送';
   if (document.activeElement !== $('#push-channel') && !state.channelDirty) $('#push-channel').value = state.config.pushChannel || 'wechat';
   $('#channel-save').disabled = state.saving; updateChannelNotice();
   if (document.activeElement !== $('#daily-budget')) $('#daily-budget').value = state.config.dailyBudget;
@@ -456,7 +458,7 @@ const actions = {
   'remove-pushplus': () => {
     const revision = state.credentialRevision;
     $('#pushplus-dialog').close();
-    confirmAction('移除推送凭证', '将停用当前环境的微信推送凭证。待发送消息保留，重新配置后可继续发送。', async () => {
+    confirmAction('移除推送凭证', '将停用当前环境的推送凭证。待发送消息保留，重新配置后可继续发送。', async () => {
       await api('/admin/credentials/pushplus', { method: 'DELETE', data: { revision } });
       await refresh(true); toast('当前环境的推送凭证已移除');
     }, '移除凭证', true);
