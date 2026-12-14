@@ -17,7 +17,7 @@ export class MonitorError extends Error {
 }
 
 export function readPushChannel(value = 'wechat') {
-  if (!['wechat', 'clawbot'].includes(value)) throw new MonitorError('INVALID_PUSH_CHANNEL');
+  if (!['wechat', 'clawbot', 'qq'].includes(value)) throw new MonitorError('INVALID_PUSH_CHANNEL');
   return value;
 }
 

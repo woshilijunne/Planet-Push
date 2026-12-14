@@ -61,10 +61,13 @@ test('chat channel persists and old clients preserve it while invalid values can
   const preserved = await configuration.replace({ ...legacyWrite, dailyBudget: 177 });
   assert.equal(preserved.pushChannel, 'clawbot');
   assert.deepEqual(preserved.watches, first.watches);
-  for (const invalid of ['qq', '', null, false, {}]) {
+  for (const invalid of ['', null, false, {}]) {
     await assert.rejects(configuration.replace({ ...preserved, pushChannel: invalid }), /INVALID_PUSH_CHANNEL/);
   }
   assert.deepEqual(await configuration.get(), preserved);
+  const qq = await configuration.replace({ ...preserved, pushChannel: 'qq' });
+  assert.equal((await new Configuration(storage).get()).pushChannel, 'qq');
+  assert.equal(qq.revision, preserved.revision + 1);
 });
 
 test('switching source preserves identity and credentials cannot enter watch configuration', async () => {

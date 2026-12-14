@@ -183,7 +183,7 @@ test('chat selection survives refresh, saves and reloads without sending or chan
   const before = await config(page);
   await page.getByRole('button', { name: '运行设置', exact: true }).click();
   await expect(page.locator('#current-push-channel')).toHaveText('公众号通知');
-  await page.getByLabel('微信接收方式', { exact: true }).selectOption('clawbot');
+  await page.getByLabel('接收方式', { exact: true }).selectOption('clawbot');
   await expect(page.locator('#channel-notice')).toContainText('10 条');
   await expect(page.locator('#channel-notice')).toContainText('24 小时');
   await expect(page.getByRole('link', { name: '官方说明', exact: true })).toHaveAttribute('href', 'https://www.pushplus.plus/doc/channel/clawbot.html');

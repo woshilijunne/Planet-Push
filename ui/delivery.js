@@ -7,9 +7,9 @@ const explanations = {
 
 export function deliveryFeedback(job) {
   if (!job) return null;
-  const destination = job.channel === 'clawbot' ? '微信 ClawBot 对话' : '微信通知';
+  const destination = job.channel === 'clawbot' ? '微信 ClawBot 对话' : job.channel === 'qq' ? 'QQ 机器人对话' : '微信通知';
   const detail = (job.providerMessage || explanations[job.code] || job.code || '请在 pushplus 后台核对。') +
-    (job.channel === 'clawbot' ? ' 请检查 ClawBot 绑定及最近一次主动对话。' : '');
+    (job.channel === 'clawbot' ? ' 请检查 ClawBot 绑定及最近一次主动对话。' : job.channel === 'qq' ? ' 请检查 pushplus 中的 QQ 机器人绑定。' : '');
   if (job.status === 'queued' && job.code) return {
     type: 'danger', text: `pushplus 拒绝了本次请求（${job.code}）：${detail} 已保留重试记录。`,
   };

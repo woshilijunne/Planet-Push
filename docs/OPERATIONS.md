@@ -38,7 +38,7 @@
 
 本地与云端的配置分别保存。当前本地页底部提供“打开云端配置”；连续自动监听应在云端管理页配置 token。本地保存只供本机手动检测，不能代替云端配置。
 
-v1.2 新增“运行设置 → 微信接收方式”，支持“公众号通知”和“微信聊天 · ClawBot”。ClawBot 使用官方推送平台支持的 channel=clawbot、template=txt，将可读取的帖子正文直接显示在微信 ClawBot 会话中；图片、附件和原帖保留为链接。它不是以自己的微信号给任意好友或群发消息。
+v1.2 新增“运行设置 → 接收方式”，支持“公众号通知”、“微信聊天 · ClawBot”和“QQ 机器人”。QQ 机器人使用 channel=qq、template=txt，默认发送到自己的 QQ；pushplus 非会员在 QQ 中只显示标题摘要，不显示正文，会员单条正文上限约 2000 字。首次使用需在 pushplus 个人中心“渠道配置 → QQ机器人”扫码添加机器人为好友完成绑定（已是好友时私聊发送绑定码）。官方流程见 https://www.pushplus.plus/doc/channel/qq.html 。ClawBot 使用官方推送平台支持的 channel=clawbot、template=txt，将可读取的帖子正文直接显示在微信 ClawBot 会话中；图片、附件和原帖保留为链接。它不是以自己的微信号给任意好友或群发消息。
 
 首次使用需在 pushplus 个人中心的“渠道配置 → 微信 ClawBot”点击“立即绑定”，微信扫码后主动发送一条消息，再点击“我已发送”，确认监听状态为“已激活”。之后在本项目保存接收方式并测试。一个微信号只能绑定一个 ClawBot，每下发 10 条消息或间隔 24 小时，需要用户再次主动发起对话；不支持无人交互长期无限推送。官方流程见 https://www.pushplus.plus/doc/channel/clawbot.html 。
 
@@ -215,7 +215,7 @@ Remove-Item Env:ADMIN_TOKEN -ErrorAction SilentlyContinue
 | GET | /health | 最小存活信息，不暴露监听详情 |
 | GET | /admin/watches | 查看配置 |
 | GET | /admin/config | 读取带 revision 的完整配置 |
-| PUT | /admin/config | 写入规则、enabled、dailyBudget、pushChannel（wechat / clawbot）；必须携带当前 revision，省略通道则保留现值 |
+| PUT | /admin/config | 写入规则、enabled、dailyBudget、pushChannel（wechat / clawbot / qq）；必须携带当前 revision，省略通道则保留现值 |
 | GET | /admin/credentials/pushplus | 配置状态、来源、时间、凭证 revision、是否支持保存；不含 token |
 | PUT | /admin/credentials/pushplus | 保存/更新 token 与当前凭证 revision，不发送消息 |
 | DELETE | /admin/credentials/pushplus | 携带当前凭证 revision，停用并移除当前环境凭证 |

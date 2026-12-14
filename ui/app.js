@@ -20,7 +20,7 @@ const errors = {
   UNSUPPORTED_WATCH_FIELD: '配置包含不支持的字段，请勿导入含密钥的文件。',
   INVALID_ID: '请填写正确的星球或作者 ID。',
   INVALID_CONFIGURATION: '配置格式不正确，发送预算需为 1 至 2000 的整数。',
-  INVALID_PUSH_CHANNEL: '请选择公众号通知或微信聊天。',
+  INVALID_PUSH_CHANNEL: '请选择公众号通知、微信聊天或 QQ 机器人。',
   PUBLIC_OWNER_UNVERIFIED: '公开页面无法确认这位作者是星主，请检查作者名称和 ID。',
   PUBLIC_PAGE_FORMAT_CHANGED: '公开页面暂时无法解析，可能未公开或页面结构已变化。',
   PUBLIC_FETCH_FAILED: '暂时无法连接知识星球，请稍后重试。',
@@ -104,7 +104,7 @@ function timeLabel(value, full = false) {
     day: full ? '2-digit' : undefined, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 }
 function sourceLabel(source) { return source === 'official' ? '授权读取' : '公开预览'; }
-function channelLabel(channel) { return channel === 'clawbot' ? '微信聊天 · ClawBot' : '公众号通知'; }
+function channelLabel(channel) { return channel === 'clawbot' ? '微信聊天 · ClawBot' : channel === 'qq' ? 'QQ 机器人' : '公众号通知'; }
 function watchState(watch, meta) {
   if (!watch.enabled) return ['已暂停', 'neutral'];
   if (!state.config.enabled) return ['待服务开启', 'neutral'];
@@ -228,8 +228,16 @@ function credentialScope() {
 }
 
 function updateChannelNotice() {
-  const chat = $('#push-channel').value === 'clawbot';
-  $('#channel-notice').hidden = !chat; $('#channel-links').hidden = !chat;
+  const channel = $('#push-channel').value;
+  const notice = $('#channel-notice');
+  if (channel === 'clawbot') {
+    notice.textContent = '需先在 pushplus 绑定微信 ClawBot 并主动发一条消息。每收到 10 条或间隔 24 小时需再主动对话；一个微信号只能绑定一个 ClawBot。正文以纯文本和链接发送。';
+    $('#channel-doc-link').href = 'https://www.pushplus.plus/doc/channel/clawbot.html';
+  } else if (channel === 'qq') {
+    notice.textContent = '需先在 pushplus 个人中心的渠道配置中绑定 QQ 机器人，默认发送到自己的 QQ。正文以纯文本和链接发送；pushplus 非会员在 QQ 中只显示标题摘要，不显示正文。请确认手机 QQ 通知已开启。';
+    $('#channel-doc-link').href = 'https://www.pushplus.plus/doc/channel/qq.html';
+  }
+  notice.hidden = channel === 'wechat'; $('#channel-links').hidden = channel === 'wechat';
 }
 
 async function openPushplus() {
@@ -455,6 +463,8 @@ const actions = {
   },
   'test-push': () => confirmAction('发送测试消息', state.config.pushChannel === 'clawbot' ?
     '将发送一条纯文本测试消息到已绑定的微信 ClawBot 对话。请先扫码绑定并主动发一条消息。' :
+    state.config.pushChannel === 'qq' ?
+    '将发送一条纯文本测试消息到已绑定的 QQ 机器人。请先在 pushplus 渠道配置中完成绑定。' :
     '将发送一条测试消息到当前 pushplus 账号绑定的微信公众号。', async () => {
     const result = await api('/admin/test-push', { method: 'POST', timeout: 60000 });
     state.testResult = result;

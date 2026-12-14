@@ -22,8 +22,8 @@ export function pushplusSender(config, fetcher = fetch) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           token: config.pushToken, title: job.title,
-          content: channel === 'clawbot' ? [job.title, notificationText(job.content)].filter(Boolean).join('\n\n') : job.content,
-          template: channel === 'clawbot' ? 'txt' : 'html', channel, callbackUrl,
+          content: channel !== 'wechat' ? [job.title, notificationText(job.content)].filter(Boolean).join('\n\n') : job.content,
+          template: channel !== 'wechat' ? 'txt' : 'html', channel, callbackUrl,
           timestamp: Date.now() + 600000,
         }),
         signal: AbortSignal.timeout(10000), redirect: 'manual',

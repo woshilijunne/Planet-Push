@@ -322,6 +322,16 @@ test('chat delivery uses the documented channel and plain text while retaining b
     assert.ok(payload.content.includes(value), value);
   }
   for (const html of ['<p>', '<a href=', '<img src=', '&amp;', '&lt;']) assert.ok(!payload.content.includes(html));
+  let qqPayload;
+  const qqSender = pushplusSender({ ...config, pushChannel: 'qq' }, async (url, init) => {
+    qqPayload = JSON.parse(init.body);
+    return Response.json({ code: 200, data: 'qq-receipt' });
+  });
+  assert.equal((await qqSender({ ...event('qq'), ...rendered })).state, 'accepted');
+  assert.equal(qqPayload.channel, 'qq'); assert.equal(qqPayload.template, 'txt');
+  assert.ok(qqPayload.content.startsWith(rendered.title));
+  assert.ok(qqPayload.content.includes('正文第一行\n第二行 & <literal>'));
+  assert.ok(!qqPayload.content.includes('<p>'));
   assert.throws(() => pushplusSender({ ...config, pushChannel: 'unknown' }), /INVALID_PUSH_CHANNEL/);
   assert.throws(() => readConfig({ PUSH_CHANNEL: 'unknown' }), /INVALID_PUSH_CHANNEL/);
 });

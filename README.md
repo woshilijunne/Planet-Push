@@ -84,7 +84,7 @@ pnpm deploy
 | `source` | `public` 公开预览或 `official` 官方授权 |
 | `enabled` | 单条监听开关，受全局检测开关约束 |
 | `supplementOnUpgrade` | 可选补充近期授权正文，默认关闭 |
-| `pushChannel` | `wechat` 公众号或 `clawbot` 会话正文 |
+| `pushChannel` | `wechat` 公众号、`clawbot` 微信会话正文或 `qq` QQ 机器人纯文本 |
 | `dailyBudget` | 共享推送预算，默认滚动 24 小时最多 200 次请求 |
 
 官方来源还需要在云端 Secret 中保存 `ZSXQ_MCP_URL`；加入免费或付费星球并不自动代表取得接口权限。配置字段、授权切换和管理 API 见 [运行手册](docs/OPERATIONS.md)。
